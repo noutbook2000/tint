@@ -1,0 +1,33 @@
+.face { position: absolute; inset: 0 0 50px; pointer-events: none; transition: opacity .25s; }
+.face svg {
+  position: absolute; left: 50%; top: calc(50% + var(--fy, 0px)); translate: -50% -50%;
+  width: var(--fs, min(124cqw, calc(112cqh - 62px))); height: var(--fs, min(124cqw, calc(112cqh - 62px))); overflow: visible;
+  transition: scale .5s cubic-bezier(.3, 1.7, .5, 1);
+}
+.face.under, .band.empty .face, .band.open .face { opacity: 0; }
+/* A new face pops up when its envelope closes. */
+.band.empty .face svg, .band.open .face svg { scale: .3; }
+.play .band:not(.empty, .open) .face svg { transition-delay: .45s; }
+.play .band:not(.empty, .open) .face:not(.under) { transition-delay: .4s; }
+.face path { stroke-linecap: round; stroke-linejoin: round; }
+.face .halo { fill: var(--paper); stroke: var(--paper); }
+.face .halo:has(+ .line) { fill: none; }
+.face .line, .face .rim { fill: none; stroke: var(--own); }
+.face .solid { fill: var(--own); }
+.face .white { fill: var(--paper); }
+.face .cut { fill: none; stroke: var(--paper); }
+.face .hole, .face .lid { fill: var(--paper); stroke: var(--own); }
+.face .pupil { transform: translate(calc(var(--dx, 0) * var(--rx)), calc(var(--dy, 0) * var(--ry) + var(--y0, 0px))); transition: transform .16s ease-out; }
+/* Moods: eyes shut while the network counts, glad, or whistling "it was not me". */
+.face .shut, .face .glad, .face .away { display: none; }
+.face.blink .awake, [data-mood='shut'] .face .awake { display: none; }
+.face.blink .shut, [data-mood='shut'] .face .shut { display: inline; }
+[data-mood='glad'] .face .calm, [data-mood='away'] .face .calm { display: none; }
+[data-mood='glad'] .face .glad, [data-mood='away'] .face .away { display: inline; }
+[data-mood='glad'] .face svg { animation: hop .42s ease-in-out 12 alternate; }
+[data-mood='glad'] .band:nth-child(2n) .face svg { animation-delay: .2s; }
+@keyframes hop { to { transform: translateY(-9px) rotate(-1.5deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .face, .face svg, .face .pupil { transition: none; }
+  [data-mood='glad'] .face svg { animation: none; }
+}

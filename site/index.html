@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tint. Chip in without naming a sum</title>
+<meta name="description" content="Chip in without naming a sum. Fair shares worked out on encrypted numbers.">
+</head>
+<body>
+<header>
+  <a class="logo" href="#top">Tint</a>
+  <nav>
+    <a href="#play" data-t="navTry"></a>
+    <a href="round.html" data-t="start"></a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" data-film>
+    <div class="bands" data-bands></div>
+    <div class="film" tabindex="0"><span data-t="film"></span></div>
+    <div class="window">
+      <h1 data-html="heroTitle"></h1>
+      <p data-t="heroText"></p>
+      <a class="button" href="round.html" data-t="start"></a>
+    </div>
+  </section>
+
+  <section class="hush" data-scrub>
+    <div class="pin">
+      <p class="even" data-t="even"></p>
+      <div class="sheet">
+        <p data-t="thinks"></p>
+        <h2 data-t="thought"></h2>
+      </div>
+      <div class="front">
+        <canvas aria-hidden="true"></canvas>
+        <div class="window">
+          <p data-t="writes"></p>
+          <h2 data-t="written"></h2>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="xray" data-scrub>
+    <div class="pin">
+      <div class="say">
+        <div><h2 id="step"></h2><p data-t="xray"></p></div>
+        <div class="sum"><b id="sum">0</b><span data-t="collected"></span></div>
+      </div>
+      <div class="chart">
+        <div class="cols" id="cols"></div>
+        <div class="line" id="line"><span><i data-t="level"></i> <b id="share">0</b></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="play" id="play" data-film>
+    <div class="talk">
+      <h2 id="headline"></h2>
+      <p id="detail"></p>
+      <form id="form"><button class="button" type="submit" data-t="seal"></button></form>
+      <button class="button" type="button" id="go" hidden></button>
+      <div class="acts" id="real"><a class="button" href="round.html" data-t="real"></a><button class="plain" type="button" id="again" data-t="again"></button></div>
+      <p class="note" data-t="playNote"></p>
+    </div>
+    <div class="bands" data-bands="play"></div>
+    <div class="film" tabindex="0" hidden><span data-t="film"></span></div>
+  </section>
+
+  <section class="truth" data-scrub>
+    <div class="pin">
+      <p data-t="seenTitle"></p>
+      <ul id="seen"></ul>
+      <div class="covered">
+        <h2 data-t="hidden"></h2>
+        <div class="cover"><canvas aria-hidden="true"></canvas><p class="window" data-t="hiddenTitle"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="end">
+    <div>
+      <p class="big" data-t="limit"></p>
+      <p data-t="limitNote"></p>
+    </div>
+    <div class="leak" id="leak"></div>
+    <div class="foot"><a class="button" href="round.html" data-t="start"></a><p data-t="foot"></p></div>
+  </section>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

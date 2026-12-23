@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Tint. A round</title>
+</head>
+<body>
+<header>
+  <a class="logo" href="./">Tint</a>
+  <nav><button type="button" id="account" hidden></button></nav>
+</header>
+
+<main class="play round" id="round">
+  <div class="talk">
+    <h1 id="headline"></h1>
+    <form id="create" hidden>
+      <p class="blanks">
+        We need <label class="fit"><input id="target" size="1" inputmode="numeric" autocomplete="off" maxlength="6" value="1200" aria-label="How much, in dollars"></label> dollars
+        for <span class="keep"><label class="fit"><input id="title" size="1" autocomplete="off" maxlength="28" value="the trip" aria-label="What for"></label>.</span>
+        There are <label class="fit"><select id="seats" aria-label="How many people"></select></label> of us.
+        The money goes to <span class="keep"><label class="fit"><input id="recipient" size="1" autocomplete="off" spellcheck="false" placeholder="my wallet" aria-label="Wallet that gets the money"></label>.</span>
+      </p>
+    </form>
+    <p id="detail" aria-live="polite"></p>
+    <div class="acts">
+      <button class="button" type="button" id="main"></button>
+      <button class="plain" type="button" id="second"></button>
+      <button class="plain" type="button" id="third"></button>
+      <button class="plain" type="button" id="fourth"></button>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
+  <div class="bands" id="bands"></div>
+  <div class="film" tabindex="0" hidden aria-label="Slide it over the envelopes. It opens only yours."><span>Your film</span></div>
+</main>
+
+<dialog id="wallets">
+  <h2>Your wallet</h2>
+  <div id="choices"></div>
+  <button class="plain" type="button" id="close">Close</button>
+</dialog>
+<dialog id="fees">
+  <h2>Test BNB is free</h2>
+  <p>The network takes a tiny fee for every step. A whole round with two test friends costs about 0.001 test BNB.</p>
+  <button class="choice" type="button" id="copy-address">Copy my address</button>
+  <p>Then paste it in any of these places.</p>
+  <a class="choice" target="_blank" rel="noopener" href="https://t.me/bnbchain_official_bot?text=I%20would%20like%20to%20get%20tBNB%20to%20my%20wallet%20">BNB Chain bot in Telegram, plenty at once</a>
+  <a class="choice" target="_blank" rel="noopener" href="https://faucet.zalalena.com/bsc">ZalalenA, 0.0005 an hour without sign-up</a>
+  <a class="choice" target="_blank" rel="noopener" href="https://www.bnbchain.org/en/testnet-faucet">BNB Chain faucet, if you hold 0.002 real BNB</a>
+  <button class="plain" type="button" id="fees-close">Close</button>
+</dialog>
+<script type="module" src="/src/round.js"></script>
+</body>
+</html>
