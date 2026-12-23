@@ -237,6 +237,12 @@ h1 { font-size: clamp(33px, 4.5vw, 80px); }
   .play .film { --fw: 150px; --fh: 190px; }
   .button { min-height: 58px; }
 }
+/* A low laptop screen: all six envelopes in one look */
+@media (min-width: 1000px) and (max-height: 820px) {
+  .uses .head { padding-top: 66px; padding-bottom: 14px; }
+  .uses h2 { max-width: none; }
+  .use { padding-block: 7px; }
+}
 /* The narrowest phones */
 @media (max-width: 359px) {
   header a, header button { padding-inline: 12px; font-size: 16px; white-space: nowrap; }
