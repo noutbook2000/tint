@@ -219,6 +219,7 @@ h1 { font-size: clamp(33px, 4.5vw, 80px); }
   .use .window { width: calc(100% - 78px); }
   .use .face { --fs: 120px; right: -14px; }
   .even { font-size: 18px; }
+  .sheet { top: max(calc(var(--vh) * 24), 198px); }
   .film { --fw: 230px; --fh: 150px; }
   .say { flex-direction: column-reverse; gap: 12px; }
   .say h2 { min-height: 4.6em; }
