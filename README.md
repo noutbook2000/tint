@@ -90,6 +90,8 @@ Shares are rounded up to 0.0001 of a dollar, so the recipient may get up to 0.00
 | Test dollars, 1,000 for everyone | [`0x712E226eefe0E79Eaa788d40bfb7cD9DEb53315a`](https://testnet.bscscan.com/address/0x712E226eefe0E79Eaa788d40bfb7cD9DEb53315a) |
 | cUSDCMock, the confidential token by Zama | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
 
+The source of the first two is verified on Sourcify and matches the deployed code exactly: [Pot](https://repo.sourcify.dev/97/0x5E793Dc040D832577C6Fdd8Af2F022D255d1cd50), [Test dollars](https://repo.sourcify.dev/97/0x712E226eefe0E79Eaa788d40bfb7cD9DEb53315a).
+
 ## Run it
 
 Node 22.23.4 or newer.
