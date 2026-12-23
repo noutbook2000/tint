@@ -1,5 +1,6 @@
 import './fonts.css';
 import { paint } from './patterns.js';
+import { onResize } from './viewport.js';
 
 export const $ = (q, root = document) => root.querySelector(q);
 export const $$ = (q, root = document) => [...root.querySelectorAll(q)];
@@ -107,7 +108,14 @@ export function film(stage) {
     to({ x: e.clientX - s.left - sheet.offsetWidth / 2, y: e.clientY - s.top - sheet.offsetHeight / 2 });
   };
   stage.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.target.closest('.film')) follow(e); });
-  sheet.addEventListener('pointerdown', (e) => { sheet.setPointerCapture(e.pointerId); follow(e); });
+  // A finger that goes up or down scrolls the page, one that goes sideways moves the film.
+  sheet.addEventListener('pointerdown', (e) => { sheet.setPointerCapture(e.pointerId); if (e.pointerType === 'mouse') follow(e); });
+  stage.addEventListener('click', (e) => {
+    const i = bands().indexOf(e.target.closest('.band'));
+    if (i < 0 || sheet.hidden) return;
+    touched = Date.now();
+    visit(i);
+  });
   sheet.addEventListener('keydown', (e) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!step) return;
@@ -124,6 +132,6 @@ export function film(stage) {
     at = (at + 1) % tour.length;
     visit(mine() + tour[at]);
   }, 2400);
-  addEventListener('resize', () => visit(mine(), true));
+  onResize(() => visit(mine(), true));
   return { home: (jump) => { touched = Date.now(); visit(mine(), jump); }, place };
 }

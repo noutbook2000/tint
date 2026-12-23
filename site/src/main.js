@@ -1,5 +1,6 @@
 import './style.css';
 import './faces.css';
+import { onResize } from './viewport.js';
 import { $, $$, MY_INKS, clamp, el, film, fontsReady, money, print, tint, wait } from './bands.js';
 import { face, glance, watch } from './faces.js';
 import { t } from './text.js';
@@ -74,15 +75,15 @@ function peep() {
 /* Scroll scenes */
 const progress = (section) => {
   const r = section.getBoundingClientRect();
-  return clamp(-r.top / (r.height - innerHeight), 0, 1);
+  return clamp(-r.top / (r.height - section.firstElementChild.offsetHeight), 0, 1);
 };
 
 const hush = $('.hush');
 function drawHush() {
   const p = progress(hush);
   const slide = clamp(p / 0.72, 0, 1);
-  $('.front', hush).style.transform = `translateY(${(1 - slide) * 66}%)`;
-  $('.sheet', hush).style.transform = `translateY(${slide * 46}vh)`;
+  $('.front', hush).style.transform = `translateY(calc((100% - var(--below)) * ${(1 - slide) * 0.66}))`;
+  $('.sheet', hush).style.transform = `translateY(calc(var(--vh) * ${slide * 46}))`;
 }
 
 const xray = $('.xray');
@@ -94,7 +95,8 @@ function drawXray() {
   const share = clamp((p - 0.1) / 0.68, 0, 1) * L;
   // On the way up the numbers go in tens, so they can be read and still add up. The exact share comes at the end.
   const shown = share > L - 0.01 ? L : Math.floor(share / 10) * 10;
-  const h = $('#cols').clientHeight - 62;
+  const names = parseFloat(getComputedStyle($('#cols')).paddingBottom); // the strip with names under the chart
+  const h = $('#cols').clientHeight - names;
   const rise = (x) => Math.round((x / top) * h * devicePixelRatio) / devicePixelRatio; // whole pixels, or the text shakes
   const step = p >= 0.8 ? 3 : share >= 150 ? 2 : share >= 80 ? 1 : 0;
   const line = $('#step');
@@ -109,7 +111,7 @@ function drawXray() {
     col.classList.toggle('back', step === 3 && people[i].max > L);
   });
   $('#sum').textContent = money(Math.round(sum));
-  $('#line').style.bottom = `${62 + rise(share)}px`;
+  $('#line').style.bottom = `${names + rise(share)}px`;
   $('#share').textContent = money(shown);
 }
 
@@ -253,12 +255,25 @@ function start() {
   watch(hero);
   watch(play);
   peep();
-  const draw = () => { drawHush(); drawXray(); drawTruth(); };
-  addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true });
-  addEventListener('resize', () => { draw(); peep(); });
-  draw();
+  const scenes = [[hush, drawHush], [xray, drawXray], [truth, drawTruth]].map(([section, paint]) => ({ section, paint, at: -1 }));
+  let waiting = false;
+  // Only the scene that moves is painted, once per frame.
+  const draw = (all) => {
+    waiting = false;
+    for (const scene of scenes) {
+      const at = progress(scene.section);
+      if (all !== true && at === scene.at) continue;
+      scene.at = at;
+      scene.paint();
+    }
+  };
+  addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(draw); } }, { passive: true });
+  onResize(() => { draw(true); peep(); });
+  draw(true);
   // The page is built after the browser has looked for the place in the address, so go there ourselves.
-  const arrive = () => { if (location.hash === '#play' && scrollY < play.offsetTop) play.scrollIntoView({ behavior: 'instant' }); };
+  let reading = false;
+  for (const e of ['touchstart', 'wheel', 'keydown']) addEventListener(e, () => { reading = true; }, { once: true, passive: true });
+  const arrive = () => { if (!reading && location.hash === '#play' && scrollY < play.offsetTop) play.scrollIntoView({ behavior: 'instant' }); };
   arrive();
   fontsReady().then(() => { peep(); arrive(); });
 }

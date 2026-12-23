@@ -5,6 +5,7 @@
   --film: #ff2f1f;
   --deep: #c91a10;
   --blue: #1747d1;
+  --vh: 1vh; /* one hundredth of the screen; viewport.js keeps it still on phones */
   --side: max(4vw, 18px, env(safe-area-inset-left, 0px));
   --head: 'Dela Gothic One', 'Arial Black', sans-serif;
 }
@@ -68,15 +69,15 @@ nav { display: flex; background: var(--paper); border-radius: 0 0 0 18px; overfl
 }
 .band span:empty { display: none; }
 .film {
-  position: absolute; z-index: 2; left: 0; top: 0; width: var(--fw, 23vw); height: var(--fh, 40vh);
-  background: var(--film); mix-blend-mode: multiply; cursor: grab; touch-action: none;
+  position: absolute; z-index: 2; left: 0; top: 0; width: var(--fw, 23vw); height: var(--fh, calc(var(--vh) * 40));
+  background: var(--film); mix-blend-mode: multiply; cursor: grab; touch-action: pan-y;
   clip-path: polygon(0 0, calc(100% - 38px) 0, 100% 38px, 100% 100%, 0 100%);
   will-change: transform; user-select: none; outline-offset: -8px;
 }
 .film span { position: absolute; left: 16px; top: 12px; font-weight: 700; color: #000; }
 
 /* 1 */
-.hero { height: 100svh; min-height: 620px; overflow: hidden; isolation: isolate; }
+.hero { height: calc(var(--vh) * 100); min-height: 620px; overflow: hidden; isolation: isolate; }
 .hero .bands { position: absolute; inset: 0; }
 .hero .window {
   position: absolute; z-index: 3; left: var(--side); top: 50%; transform: translateY(-50%);
@@ -86,26 +87,28 @@ h1 { font-size: clamp(33px, 4.5vw, 80px); }
 .hero .window p { max-width: 34em; margin: 1.1em 0 1.5em; }
 
 /* 2 */
-.hush { height: 260vh; }
-.pin { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; }
-.even { position: absolute; z-index: 0; top: clamp(76px, 11vh, 120px); left: var(--side); right: var(--side); font-weight: 700; font-size: clamp(20px, 2vw, 32px); }
-.sheet { position: absolute; left: var(--side); right: var(--side); top: 24vh; }
-.sheet h2 { font-size: clamp(46px, min(10vw, 15svh), 190px); line-height: 1; }
+.hush { height: calc(var(--vh) * 260); }
+/* When the bars of a phone browser hide, the screen gets taller than the scene: the picture goes on below it. */
+.pin { --below: 160px; position: sticky; top: 0; height: calc(var(--vh) * 100); min-height: 560px; clip-path: inset(0 0 calc(var(--below) * -1)); }
+.even { position: absolute; z-index: 0; top: clamp(76px, calc(var(--vh) * 11), 120px); left: var(--side); right: var(--side); font-weight: 700; font-size: clamp(20px, 2vw, 32px); }
+.sheet { position: absolute; left: var(--side); right: var(--side); top: calc(var(--vh) * 24); }
+.sheet h2 { font-size: clamp(46px, min(10vw, calc(var(--vh) * 15)), 190px); line-height: 1; }
 .sheet p, .front p { font-weight: 700; margin-bottom: .5em; font-size: clamp(18px, 1.7vw, 26px); }
-.front { position: absolute; inset: 0; will-change: transform; }
-.front .window { position: absolute; left: var(--side); bottom: 9vh; padding: clamp(24px, 3vw, 48px) clamp(26px, 3.6vw, 64px); }
+.front { position: absolute; inset: 0 0 calc(var(--below) * -1); will-change: transform; }
+.front .window { position: absolute; left: var(--side); bottom: calc(var(--below) + var(--vh) * 9); padding: clamp(24px, 3vw, 48px) clamp(26px, 3.6vw, 64px); }
 .front h2 { font-size: clamp(30px, 4.6vw, 84px); }
 
-.front .face { --fs: min(62svh, 46vw); inset: 4svh var(--side) auto auto; width: min(62svh, 46vw); height: min(62svh, 46vw); }
+.front .face { --fs: min(calc(var(--vh) * 62), 46vw); inset: calc(var(--vh) * 4) var(--side) auto auto; width: min(calc(var(--vh) * 62), 46vw); height: min(calc(var(--vh) * 62), 46vw); }
 
 /* 3 */
-.xray { height: 420vh; background: var(--film); }
-.xray .pin { display: flex; flex-direction: column; padding-top: clamp(72px, 10vh, 110px); }
+.xray { height: calc(var(--vh) * 420); background: var(--film); }
+.xray .pin::after { content: ''; position: absolute; inset: 100% 0 auto; height: var(--below); background: var(--ink); }
+.xray .pin { display: flex; flex-direction: column; padding-top: clamp(72px, calc(var(--vh) * 10), 110px); }
 .say { display: flex; justify-content: space-between; gap: 5vw; padding-inline: var(--side); align-items: start; }
 .say h2 { font-size: clamp(23px, 2.9vw, 52px); max-width: 19em; min-height: 3.42em; line-height: 1.14; margin-bottom: 8px; }
 .sum { flex: none; font-weight: 700; text-align: right; }
 .sum b { display: block; font-size: clamp(38px, 6.4vw, 118px); line-height: .95; font-variant-numeric: tabular-nums; }
-.chart { position: relative; flex: 1; margin-top: clamp(40px, 7vh, 80px); }
+.chart { position: relative; flex: 1; margin-top: clamp(40px, calc(var(--vh) * 7), 80px); }
 .cols { position: absolute; inset: 0; display: flex; gap: clamp(5px, 1vw, 18px); padding: 0 var(--side) 62px; background: linear-gradient(var(--ink), var(--ink)) bottom / 100% 62px no-repeat; }
 .col { position: relative; flex: 1; }
 .col i, .col u { position: absolute; left: 0; right: 0; bottom: 0; }
@@ -124,12 +127,12 @@ h1 { font-size: clamp(33px, 4.5vw, 80px); }
 .note { font-weight: 500; }
 
 /* 4 */
-.play { min-height: max(100svh, 620px); display: flex; flex-direction: column; overflow: hidden; isolation: isolate; overflow-anchor: none; }
-.talk { flex: none; min-height: 52svh; padding: clamp(80px, 11vh, 130px) var(--side) 28px; display: flex; flex-direction: column; justify-content: center; gap: 18px; align-items: start; }
+.play { background: var(--paper); min-height: max(calc(var(--vh) * 100), 620px); display: flex; flex-direction: column; overflow: hidden; isolation: isolate; overflow-anchor: none; }
+.talk { flex: none; min-height: calc(var(--vh) * 52); padding: clamp(80px, calc(var(--vh) * 11), 130px) var(--side) 28px; display: flex; flex-direction: column; justify-content: center; gap: 18px; align-items: start; }
 /* The film follows the mouse, so without this it would lie on the buttons and take their clicks. */
 .talk :is(button, a) { position: relative; z-index: 3; }
 .talk h2 { font-size: clamp(31px, 4.6vw, 86px); max-width: 17em; }
-.talk.verdict h2 { font-size: clamp(50px, min(11.5vw, 17svh), 220px); line-height: .95; padding-bottom: .12em; }
+.talk.verdict h2 { font-size: clamp(50px, min(11.5vw, calc(var(--vh) * 17)), 220px); line-height: .95; padding-bottom: .12em; }
 #detail { font-size: clamp(18px, 1.7vw, 27px); max-width: 44em; white-space: pre-line; }
 #form, #go { align-self: start; }
 .play .bands { flex: 1; min-height: 250px; }
@@ -145,7 +148,7 @@ h1 { font-size: clamp(33px, 4.5vw, 80px); }
 #amount {
   position: absolute; z-index: 1; inset: 26px var(--side) 0; width: auto; text-align: center;
   border: 0; border-radius: 0; background: none; color: var(--ink); caret-color: var(--film);
-  font: 400 min(21vw, 34svh) / 1 var(--head); padding: 0; outline-offset: -8px;
+  font: 400 min(21vw, calc(var(--vh) * 34)) / 1 var(--head); padding: 0; outline-offset: -8px;
 }
 .play .band:not(.open) #amount { visibility: hidden; }
 .play .band.open strong { visibility: hidden; }
@@ -155,24 +158,24 @@ h1 { font-size: clamp(33px, 4.5vw, 80px); }
 @keyframes riffle { to { transform: translateY(26px); } }
 
 /* 5 */
-.truth { height: 230vh; }
-.truth .pin { display: flex; flex-direction: column; justify-content: center; padding: 70px 0 3vh; }
+.truth { height: calc(var(--vh) * 230); }
+.truth .pin { display: flex; flex-direction: column; justify-content: center; padding: 70px 0 calc(var(--vh) * 3); }
 .truth .pin > p { font-weight: 700; font-size: clamp(20px, 2vw, 32px); padding-inline: var(--side); margin-bottom: 1em; }
 .truth ul { list-style: none; padding: 0 var(--side); }
-.truth li, .truth h2 { font: 400 clamp(33px, min(7.4vw, 12.5svh), 150px) / 1.16 var(--head); }
+.truth li, .truth h2 { font: 400 clamp(33px, min(7.4vw, calc(var(--vh) * 12.5)), 150px) / 1.16 var(--head); }
 .covered { position: relative; }
 .covered h2 { padding: .1em var(--side) .3em; }
-.cover { position: absolute; inset: 0 0 auto; height: 70svh; overflow: hidden; }
-.cover .window { position: absolute; left: var(--side); top: clamp(34px, 6svh, 70px); padding: .5em .9em .6em; font: 400 clamp(21px, 3.9vw, 72px) / 1.1 var(--head); }
+.cover { position: absolute; inset: 0 0 auto; height: calc(var(--vh) * 70); overflow: hidden; }
+.cover .window { position: absolute; left: var(--side); top: clamp(34px, calc(var(--vh) * 6), 70px); padding: .5em .9em .6em; font: 400 clamp(21px, 3.9vw, 72px) / 1.1 var(--head); }
 
 .truth li:last-child { padding-bottom: .2em; }
-.cover .face { --fs: min(33svh, 40vw); inset: 0 calc(var(--side) * 1.5) auto auto; width: min(33svh, 40vw); height: 24svh; }
+.cover .face { --fs: min(calc(var(--vh) * 33), 40vw); inset: 0 calc(var(--side) * 1.5) auto auto; width: min(calc(var(--vh) * 33), 40vw); height: calc(var(--vh) * 24); }
 
 /* 6 */
-.end { min-height: 100svh; background: var(--blue); color: var(--paper); padding: clamp(90px, 14vh, 150px) 0 34px; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; }
+.end { min-height: calc(var(--vh) * 100); background: var(--blue); color: var(--paper); padding: clamp(90px, calc(var(--vh) * 14), 150px) 0 34px; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; }
 .end > div:not(.leak) { padding-inline: var(--side); }
 .big { font-size: clamp(27px, 4vw, 76px); line-height: 1.14; text-wrap: pretty; max-width: 21em; margin-bottom: .5em; }
-.leak { display: flex; height: 32svh; min-height: 180px; color: var(--ink); }
+.leak { display: flex; height: calc(var(--vh) * 32); min-height: 180px; color: var(--ink); }
 .leak div { position: relative; flex: 1; display: grid; place-items: center; background: var(--paper); font: 400 clamp(13px, 2.5vw, 48px) / 1 var(--head); box-shadow: inset -4px 0 0 var(--blue); }
 .leak .you { flex: 1.75; background: var(--film); font-size: clamp(20px, 5vw, 96px); box-shadow: none; }
 .leak span { position: absolute; bottom: 18px; font: 700 clamp(14px, 1.35vw, 21px) / 1 'Golos Text', Arial, sans-serif; }
@@ -189,8 +192,8 @@ h1 { font-size: clamp(33px, 4.5vw, 80px); }
   .hero .band strong { font-size: 74px; }
   .hero .face { --fs: min(120cqh, 300px); inset: 0; }
   .hero .band.covered :is(.face, span) { visibility: hidden; }
-  .front .face { --fs: 96vw; inset: 13svh 0 auto; width: 100%; height: 96vw; }
-  .cover .face { --fs: 74vw; inset: 13svh 0 auto; width: 100%; height: 30svh; }
+  .front .face { --fs: 96vw; inset: calc(var(--vh) * 13) 0 auto; width: 100%; height: 96vw; }
+  .cover .face { --fs: 74vw; inset: calc(var(--vh) * 13) 0 auto; width: 100%; height: calc(var(--vh) * 30); }
   .hero .window p { margin: .8em 0 1em; }
   .film { --fw: 230px; --fh: 150px; }
   .say { flex-direction: column-reverse; gap: 12px; }
@@ -202,12 +205,43 @@ h1 { font-size: clamp(33px, 4.5vw, 80px); }
   .leak div { font-size: 13.5px; }
   .leak .you { font: 400 19px / 1 var(--head); }
   .line span { left: 35%; font-size: 14px; padding-inline: 10px; }
-  .truth .pin { padding-bottom: 24svh; }
+  .truth .pin { padding-bottom: calc(var(--vh) * 24); }
   .col em i { display: none; }
   .play .band.you.in { flex-grow: 2.6; }
   .play .band span { padding: 5px 7px; font-size: 14px; bottom: 14px; border-radius: 7px; }
   .play .film { --fw: 150px; --fh: 190px; }
   .button { min-height: 58px; }
+}
+/* The narrowest phones */
+@media (max-width: 359px) {
+  header a, header button { padding-inline: 12px; font-size: 16px; white-space: nowrap; }
+  h1 { font-size: 29px; }
+  .sum b { font-size: 32px; }
+  .sum span { white-space: nowrap; }
+  .cols { gap: 3px; padding-inline: 5px; }
+  .col b { font-size: 13.5px; letter-spacing: -.04em; }
+  .leak div { font-size: 13px; letter-spacing: -.05em; }
+  .leak .you { font-size: 16px; letter-spacing: 0; }
+}
+/* A phone on its side */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero { min-height: 400px; }
+  .hero .window { top: 60px; transform: none; padding: 20px 26px; }
+  .hero .window p { margin: .7em 0 .9em; }
+  .pin { min-height: 320px; }
+  .even { top: 60px; }
+  .sheet { top: 108px; }
+  .xray .pin { padding-top: 60px; }
+  .say p { display: none; }
+  .say h2 { font-size: 22px; min-height: 2.3em; margin: 0; }
+  .sum b { font-size: 34px; }
+  .chart { margin-top: 34px; }
+  .cols { padding-bottom: 40px; background-size: 100% 40px; }
+  .col span { bottom: -40px; height: 40px; }
+  .truth .pin { padding: 56px 0 0; }
+  .truth .pin > p { margin-bottom: .4em; }
+  .truth li, .truth h2 { font-size: 29px; }
+  .cover .window { top: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
