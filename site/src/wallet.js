@@ -9,6 +9,9 @@ function named(provider) {
     on: (...x) => provider.on?.(...x),
     removeListener: (...x) => provider.removeListener?.(...x),
     request: async (args) => {
+      // viem tries this one when a wallet refuses a transaction. MetaMask passes it on to the network, and the
+      // network's "no such method" would then cover the real reason.
+      if (args.method === 'wallet_sendTransaction') throw Object.assign(new Error('Not used here'), { code: -32601 });
       try {
         return await provider.request(args);
       } catch (e) {
@@ -65,9 +68,10 @@ export async function connect(choice) {
  * The wallet refuses to sign for an account it does not share with this page (code 4100). MetaMask on a phone answers
  * -32602 instead, and does so on every network this page has just added: it forgets to let the account in there.
  */
+const SIGNING = ['eth_sendTransaction', 'eth_signTypedData_v4', 'personal_sign'];
 export const isUnshared = (e) => {
   for (let x = e; x; x = x.cause) {
-    if (x.code === 4100 || (x.code === -32602 && /must provide an? (permitted )?ethereum address/i.test(x.message ?? ''))) return true;
+    if (x.code === 4100 || (x.code === -32602 && SIGNING.includes(x.request))) return true;
   }
   return false;
 };

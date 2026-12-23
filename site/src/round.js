@@ -278,9 +278,12 @@ const REASONS = {
 /** Wallets like to hide the real answer of the network inside the error. */
 const inside = (x) => [x.data?.message, x.data?.cause?.message, x.data?.originalError?.message].find((s) => typeof s === 'string' && s);
 const bnb = (x, round) => (round(Number(x) * 1e5) / 1e5).toFixed(5);
-function explain(e) {
+function explain(e, cured) {
   console.error(e);
-  if (isUnshared(e)) { state.unshared = true; return 'Your wallet did not share this account. Press again and choose it in the wallet window.'; }
+  if (isUnshared(e)) {
+    state.unshared = true;
+    if (!cured?.has('account')) return 'Your wallet did not share this account. Press again and choose it in the wallet window.';
+  }
   let offline = !navigator.onLine;
   let hidden = '';
   let request = '';
@@ -309,6 +312,7 @@ async function act(title, work, options = {}) {
   const step = (text) => { state.busy = { title, step: text, ...options }; render(); };
   state.problem = '';
   state.faucet = false;
+  const cured = new Set();
   const sameAccount = async (pickFor) => {
     if (await confirmAccount(pickFor)) return true;
     state.problem = `Your wallet now uses ${short(wallet.address)}. Check the screen and press again.`;
@@ -320,7 +324,6 @@ async function act(title, work, options = {}) {
     state.unshared = false;
     if ((await net.feeMoney()) === 0n) { state.faucet = true; state.problem = 'Your wallet needs a little test BNB for the network fee.'; return; }
     // Two things a wallet can get wrong before anything is sent. Each is put right once, then the work starts over.
-    const cured = new Set();
     for (;;) {
       try {
         await work(step);
@@ -340,7 +343,7 @@ async function act(title, work, options = {}) {
       }
     }
   } catch (e) {
-    state.problem = explain(e);
+    state.problem = explain(e, cured);
   } finally {
     state.busy = null;
     await refresh().catch(() => {});
