@@ -92,21 +92,25 @@ function drawXray() {
   const p = progress(xray);
   const L = example.level / 100;
   const share = clamp((p - 0.1) / 0.68, 0, 1) * L;
+  // On the way up the numbers go in tens, so they can be read and still add up. The exact share comes at the end.
+  const shown = share > L - 0.01 ? L : Math.floor(share / 10) * 10;
+  const h = $('#cols').clientHeight - 62;
+  const rise = (x) => Math.round((x / top) * h * devicePixelRatio) / devicePixelRatio; // whole pixels, or the text shakes
   const step = p >= 0.8 ? 3 : share >= 150 ? 2 : share >= 80 ? 1 : 0;
   const line = $('#step');
   if (line.textContent !== t.steps[step]) line.textContent = t.steps[step];
   let sum = 0;
   $$('.col', xray).forEach((col, i) => {
-    const paid = Math.min(people[i].max, share);
+    const { max } = people[i];
+    const paid = Math.min(max, shown);
     sum += paid;
-    $('u', col).style.height = `${(paid / top) * 100}%`;
-    $('b', col).textContent = money(Math.round(paid * 2) / 2);
+    $('u', col).style.height = share < max ? `${rise(share)}px` : `${(max / top) * 100}%`;
+    $('b', col).textContent = money(paid);
     col.classList.toggle('back', step === 3 && people[i].max > L);
   });
   $('#sum').textContent = money(Math.round(sum));
-  const h = $('#cols').clientHeight - 62;
-  $('#line').style.bottom = `${62 + (share / top) * h}px`;
-  $('#share').textContent = money(Math.round(share * 2) / 2);
+  $('#line').style.bottom = `${62 + rise(share)}px`;
+  $('#share').textContent = money(shown);
 }
 
 const truth = $('.truth');
