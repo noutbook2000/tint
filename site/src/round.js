@@ -7,7 +7,7 @@ import { $, $$, MY_INKS, el, film, fontsReady, money, print, tint, wait } from '
 import * as net from './chain.js';
 import { face, watch } from './faces.js';
 import { newSecret, openNote, readSecret } from './invite.js';
-import { confirmAccount, connect, disconnect, isUnshared, onWallet, restore, wallet, wallets } from './wallet.js';
+import { confirmAccount, connect, disconnect, isCutOff, isUnshared, offerNetwork, onWallet, restore, wallet, wallets } from './wallet.js';
 
 const { Stage } = net;
 const same = (a, b) => a?.toLowerCase() === b?.toLowerCase();
@@ -275,23 +275,30 @@ const REASONS = {
   OnlyHost: 'Only the person who started the round can count.',
   KeyTaken: 'This round already exists.',
 };
+/** Wallets like to hide the real answer of the network inside the error. */
+const inside = (x) => [x.data?.message, x.data?.cause?.message, x.data?.originalError?.message].find((s) => typeof s === 'string' && s);
 const bnb = (x, round) => (round(Number(x) * 1e5) / 1e5).toFixed(5);
 function explain(e) {
   console.error(e);
   if (isUnshared(e)) { state.unshared = true; return 'Your wallet did not share this account. Press again and choose it in the wallet window.'; }
   let offline = !navigator.onLine;
+  let hidden = '';
+  let request = '';
   for (let x = e; x; x = x.cause) {
+    hidden ||= inside(x);
+    request ||= x.request;
     offline ||= x.name === 'HttpRequestError' || x.name === 'TimeoutError' || /failed to fetch|load failed|networkerror/i.test(x.message ?? '');
     if (x.code === 4001 || x.name === 'UserRejectedRequestError' || /user rejected|user denied/i.test(x.message ?? '')) return 'You closed the wallet window. Nothing was sent.';
     const reason = REASONS[x.data?.errorName];
     if (reason) return reason;
-    if (x.name === 'InsufficientFundsError' || /insufficient funds/i.test(x.message ?? '')) {
+    if (x.name === 'InsufficientFundsError' || /insufficient funds/i.test(`${x.message} ${hidden}`)) {
       state.faucet = true;
       return x.need ? `This step needs ${bnb(x.need, Math.ceil)} test BNB for the network fee, your wallet has ${bnb(x.have, Math.floor)}.` : 'Your wallet needs a little test BNB for the network fee.';
     }
   }
-  const reason = (e.details ?? e.shortMessage ?? e.message ?? '').split('\n')[0].slice(0, 140);
-  return offline || !reason ? 'That did not work. Check your connection and try again.' : `That did not work. The answer was: ${reason}`;
+  if (offline && !request) return 'That did not work. Check your connection and try again.';
+  const reason = (hidden || e.details || e.shortMessage || e.message || 'nothing').split('\n')[0].slice(0, 140);
+  return `That did not work. ${request ? `Your wallet answered ${request}` : 'The answer was'}: ${reason}`;
 }
 
 /** Runs one action from start to finish; `step` changes the line under the headline. */
@@ -312,15 +319,25 @@ async function act(title, work, options = {}) {
     else if (!(await sameAccount(state.unshared ? net.chain : null))) return;
     state.unshared = false;
     if ((await net.feeMoney()) === 0n) { state.faucet = true; state.problem = 'Your wallet needs a little test BNB for the network fee.'; return; }
-    try {
-      await work(step);
-    } catch (e) {
-      // The wallet refused before anything was sent: let it share the account on this network and start over once.
-      if (!isUnshared(e)) throw e;
-      console.warn(e);
-      step('Let your wallet use this account on BNB testnet.');
-      if (!(await sameAccount(net.chain))) return;
-      await work(step);
+    // Two things a wallet can get wrong before anything is sent. Each is put right once, then the work starts over.
+    const cured = new Set();
+    for (;;) {
+      try {
+        await work(step);
+        break;
+      } catch (e) {
+        const illness = isUnshared(e) ? 'account' : isCutOff(e) ? 'network' : '';
+        if (!illness || cured.has(illness)) throw e;
+        cured.add(illness);
+        console.warn(e);
+        if (illness === 'account') {
+          step('Let your wallet use this account on BNB testnet.');
+          if (!(await sameAccount(net.chain))) return;
+        } else {
+          step('Your wallet cannot reach BNB testnet. Let it use a working address.');
+          await offerNetwork(net.chain).catch((x) => { throw x.code === 4001 ? x : e; });
+        }
+      }
     }
   } catch (e) {
     state.problem = explain(e);

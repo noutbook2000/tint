@@ -1,7 +1,23 @@
 // Finds wallets installed in the browser (EIP-6963) and keeps one of them connected.
 const found = new Map();
-addEventListener('eip6963:announceProvider', ({ detail }) => found.set(detail.info.rdns, detail));
+addEventListener('eip6963:announceProvider', ({ detail }) => found.set(detail.info.rdns, { info: detail.info, provider: named(detail.provider) }));
 dispatchEvent(new Event('eip6963:requestProvider'));
+
+/** The same wallet, but its errors say which request they answer. */
+function named(provider) {
+  return {
+    on: (...x) => provider.on?.(...x),
+    removeListener: (...x) => provider.removeListener?.(...x),
+    request: async (args) => {
+      try {
+        return await provider.request(args);
+      } catch (e) {
+        throw Object.assign(new Error(e?.message ?? String(e)), { code: e?.code, data: e?.data, request: args.method });
+      }
+    },
+  };
+}
+let injected;
 
 const KEY = 'tint-wallet';
 const remember = (rdns) => { try { rdns ? localStorage.setItem(KEY, rdns) : localStorage.removeItem(KEY); } catch {} };
@@ -9,7 +25,7 @@ const remembered = () => { try { return localStorage.getItem(KEY); } catch { ret
 
 export function wallets() {
   if (!found.size && window.ethereum) {
-    return [{ info: { rdns: 'injected', name: window.ethereum.isMetaMask ? 'MetaMask' : 'Browser wallet' }, provider: window.ethereum }];
+    return [{ info: { rdns: 'injected', name: window.ethereum.isMetaMask ? 'MetaMask' : 'Browser wallet' }, provider: (injected ??= named(window.ethereum)) }];
   }
   return [...found.values()];
 }
@@ -56,6 +72,12 @@ export const isUnshared = (e) => {
   return false;
 };
 
+/** The wallet reaches the network through a server of its own, and that server refused (code -32603). */
+export const isCutOff = (e) => {
+  for (let x = e; x; x = x.cause) if (x.request && x.code === -32603) return true;
+  return false;
+};
+
 /** Opens the wallet's own list of accounts and asks for the one network this page uses. */
 async function pickAccount(provider, chain) {
   const ask = (permissions) => provider.request({ method: 'wallet_requestPermissions', params: [permissions] });
@@ -99,15 +121,19 @@ export async function switchTo(chain) {
     await wallet.provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
   } catch (e) {
     if (e.code !== 4902 && e.data?.originalError?.code !== 4902) throw e;
-    await wallet.provider.request({
-      method: 'wallet_addEthereumChain',
-      params: [{
-        chainId,
-        chainName: chain.name,
-        nativeCurrency: chain.nativeCurrency,
-        rpcUrls: chain.rpcUrls.default.http,
-        blockExplorerUrls: [chain.blockExplorers.default.url],
-      }],
-    });
+    await offerNetwork(chain);
   }
 }
+
+/** Gives the wallet this network with a server that works. A wallet that already uses it changes nothing. */
+export const offerNetwork = (chain) =>
+  wallet.provider.request({
+    method: 'wallet_addEthereumChain',
+    params: [{
+      chainId: `0x${chain.id.toString(16)}`,
+      chainName: chain.name,
+      nativeCurrency: chain.nativeCurrency,
+      rpcUrls: chain.rpcUrls.default.http,
+      blockExplorerUrls: [chain.blockExplorers.default.url],
+    }],
+  });
