@@ -90,7 +90,7 @@ h1 { font-size: clamp(33px, 4.5vw, 80px); }
 .pin { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; }
 .even { position: absolute; z-index: 0; top: clamp(76px, 11vh, 120px); left: var(--side); right: var(--side); font-weight: 700; font-size: clamp(20px, 2vw, 32px); }
 .sheet { position: absolute; left: var(--side); right: var(--side); top: 24vh; }
-.sheet h2 { font-size: clamp(46px, 10vw, 190px); line-height: 1; }
+.sheet h2 { font-size: clamp(46px, min(10vw, 15svh), 190px); line-height: 1; }
 .sheet p, .front p { font-weight: 700; margin-bottom: .5em; font-size: clamp(18px, 1.7vw, 26px); }
 .front { position: absolute; inset: 0; will-change: transform; }
 .front .window { position: absolute; left: var(--side); bottom: 9vh; padding: clamp(24px, 3vw, 48px) clamp(26px, 3.6vw, 64px); }
@@ -126,6 +126,8 @@ h1 { font-size: clamp(33px, 4.5vw, 80px); }
 /* 4 */
 .play { min-height: max(100svh, 620px); display: flex; flex-direction: column; overflow: hidden; isolation: isolate; overflow-anchor: none; }
 .talk { flex: none; min-height: 52svh; padding: clamp(80px, 11vh, 130px) var(--side) 28px; display: flex; flex-direction: column; justify-content: center; gap: 18px; align-items: start; }
+/* The film follows the mouse, so without this it would lie on the buttons and take their clicks. */
+.talk :is(button, a) { position: relative; z-index: 3; }
 .talk h2 { font-size: clamp(31px, 4.6vw, 86px); max-width: 17em; }
 .talk.verdict h2 { font-size: clamp(50px, min(11.5vw, 17svh), 220px); line-height: .95; padding-bottom: .12em; }
 #detail { font-size: clamp(18px, 1.7vw, 27px); max-width: 44em; white-space: pre-line; }
