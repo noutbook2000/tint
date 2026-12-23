@@ -279,7 +279,9 @@ const bnb = (x, round) => (round(Number(x) * 1e5) / 1e5).toFixed(5);
 function explain(e) {
   console.error(e);
   if (isUnshared(e)) { state.unshared = true; return 'Your wallet did not share this account. Press again and choose it in the wallet window.'; }
+  let offline = !navigator.onLine;
   for (let x = e; x; x = x.cause) {
+    offline ||= x.name === 'HttpRequestError' || x.name === 'TimeoutError' || /failed to fetch|load failed|networkerror/i.test(x.message ?? '');
     if (x.code === 4001 || x.name === 'UserRejectedRequestError' || /user rejected|user denied/i.test(x.message ?? '')) return 'You closed the wallet window. Nothing was sent.';
     const reason = REASONS[x.data?.errorName];
     if (reason) return reason;
@@ -288,7 +290,8 @@ function explain(e) {
       return x.need ? `This step needs ${bnb(x.need, Math.ceil)} test BNB for the network fee, your wallet has ${bnb(x.have, Math.floor)}.` : 'Your wallet needs a little test BNB for the network fee.';
     }
   }
-  return 'That did not work. Check your connection and try again.';
+  const reason = (e.details ?? e.shortMessage ?? e.message ?? '').split('\n')[0].slice(0, 140);
+  return offline || !reason ? 'That did not work. Check your connection and try again.' : `That did not work. The answer was: ${reason}`;
 }
 
 /** Runs one action from start to finish; `step` changes the line under the headline. */
@@ -299,12 +302,26 @@ async function act(title, work, options = {}) {
   const step = (text) => { state.busy = { title, step: text, ...options }; render(); };
   state.problem = '';
   state.faucet = false;
+  const sameAccount = async (pickFor) => {
+    if (await confirmAccount(pickFor)) return true;
+    state.problem = `Your wallet now uses ${short(wallet.address)}. Check the screen and press again.`;
+    return false;
+  };
   try {
     if (!wallet.address) { if (!(await pickWallet())) return; }
-    else if (!(await confirmAccount(state.unshared))) { state.problem = `Your wallet now uses ${short(wallet.address)}. Check the screen and press again.`; return; }
+    else if (!(await sameAccount(state.unshared ? net.chain : null))) return;
     state.unshared = false;
     if ((await net.feeMoney()) === 0n) { state.faucet = true; state.problem = 'Your wallet needs a little test BNB for the network fee.'; return; }
-    await work(step);
+    try {
+      await work(step);
+    } catch (e) {
+      // The wallet refused before anything was sent: let it share the account on this network and start over once.
+      if (!isUnshared(e)) throw e;
+      console.warn(e);
+      step('Let your wallet use this account on BNB testnet.');
+      if (!(await sameAccount(net.chain))) return;
+      await work(step);
+    }
   } catch (e) {
     state.problem = explain(e);
   } finally {

@@ -72,7 +72,7 @@ async function deploy() {
 
 async function pick() {
   try {
-    await confirmAccount(true);
+    await confirmAccount(chain);
     await ready();
   } catch (e) {
     console.error(e);

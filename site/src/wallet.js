@@ -45,19 +45,36 @@ export async function connect(choice) {
   use(choice, address);
 }
 
-/** The wallet refuses to sign for an account it no longer shares with this page (code 4100). */
+/**
+ * The wallet refuses to sign for an account it does not share with this page (code 4100). MetaMask on a phone answers
+ * -32602 instead, and does so on every network this page has just added: it forgets to let the account in there.
+ */
 export const isUnshared = (e) => {
-  for (let x = e; x; x = x.cause) if (x.code === 4100) return true;
+  for (let x = e; x; x = x.cause) {
+    if (x.code === 4100 || (x.code === -32602 && /must provide an? (permitted )?ethereum address/i.test(x.message ?? ''))) return true;
+  }
   return false;
 };
 
+/** Opens the wallet's own list of accounts and asks for the one network this page uses. */
+async function pickAccount(provider, chain) {
+  const ask = (permissions) => provider.request({ method: 'wallet_requestPermissions', params: [permissions] });
+  const caveats = [{ type: 'restrictNetworkSwitching', value: [`0x${chain.id.toString(16)}`] }];
+  try {
+    await ask({ eth_accounts: {}, 'endowment:permitted-chains': { caveats } });
+  } catch (e) {
+    if (e.code === 4001) throw e;
+    await ask({ eth_accounts: {} }); // not every wallet knows permissions for networks
+  }
+}
+
 /**
  * Asks the wallet which account it shares right now: silent when nothing changed, unlocks it when it is locked.
- * `pick` opens the wallet's own list of accounts. Returns false when the account is another one than before.
+ * With `pickFor` the wallet opens its list of accounts for that network. Returns false when the account is another one than before.
  */
-export async function confirmAccount(pick = false) {
+export async function confirmAccount(pickFor = null) {
   const { provider, address: before } = wallet;
-  if (pick) await provider.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] });
+  if (pickFor) await pickAccount(provider, pickFor);
   const [address] = await provider.request({ method: 'eth_requestAccounts' });
   if (address?.toLowerCase() === before?.toLowerCase()) return true;
   wallet.address = address;

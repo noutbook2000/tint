@@ -33,17 +33,17 @@ header a, header button {
 }
 header .logo { font-size: 26px; font-weight: 400; padding-inline: var(--side) 24px; border-radius: 0 0 18px 0; }
 nav { display: flex; background: var(--paper); border-radius: 0 0 0 18px; overflow: hidden; }
-nav > :hover { background: var(--ink); color: var(--paper); }
+@media (hover: hover) { nav > :hover { background: var(--ink); color: var(--paper); } }
 
 .button {
   display: inline-grid; place-items: center; min-height: 64px; padding: 10px 30px;
   background: var(--ink); color: var(--paper); border: 0; border-radius: 0;
   font: 700 clamp(18px, 1.5vw, 22px) / 1.1 'Golos Text', Arial, sans-serif; text-decoration: none; cursor: pointer;
 }
-.button:hover { background: var(--film); color: var(--ink); }
+@media (hover: hover) { .button:hover { background: var(--film); color: var(--ink); } }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; }
 .plain { background: none; border: 0; padding: 12px 0; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; cursor: pointer; }
-.plain:hover { text-decoration-color: var(--film); }
+@media (hover: hover) { .plain:hover { text-decoration-color: var(--film); } }
 :focus-visible { outline: 4px solid var(--film); outline-offset: 4px; }
 
 /* The window of an envelope: a hole in the pattern with a letter behind it. */
@@ -178,7 +178,7 @@ h1 { font-size: clamp(33px, 4.5vw, 80px); }
 .leak span { position: absolute; bottom: 18px; font: 700 clamp(14px, 1.35vw, 21px) / 1 'Golos Text', Arial, sans-serif; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 30px; }
 .end .button { background: var(--paper); color: var(--ink); }
-.end .button:hover { background: var(--film); }
+@media (hover: hover) { .end .button:hover { background: var(--film); } }
 
 @media (max-width: 760px) {
   .hero .bands { flex-direction: column; padding-top: 0; }

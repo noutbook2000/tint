@@ -18,7 +18,7 @@
 .keep { white-space: nowrap; }
 #detail.problem { font-weight: 700; text-decoration: underline; text-decoration-color: var(--film); text-decoration-thickness: 5px; text-underline-offset: 7px; line-height: 1.6; }
 #detail button { all: unset; cursor: pointer; }
-#detail button:hover { background: var(--film); }
+@media (hover: hover) { #detail button:hover { background: var(--film); } }
 #detail button:focus-visible { outline: 4px solid var(--film); outline-offset: 4px; }
 
 /* A sentence with blanks. The blanks are pieces of red film. */
@@ -50,7 +50,7 @@ dialog h2 { font-size: 34px; margin-bottom: 22px; }
 dialog p { font-weight: 700; }
 dialog p:not(h2 + p) { margin-top: 18px; }
 .choice { display: grid; place-items: center start; width: 100%; min-height: 68px; margin: 10px 0; padding: 10px 24px; background: var(--paper); color: var(--ink); border: 0; border-radius: 0; font: 700 21px / 1.2 'Golos Text', Arial, sans-serif; text-align: left; text-decoration: none; cursor: pointer; }
-.choice:hover { background: var(--ink); color: var(--paper); }
+@media (hover: hover) { .choice:hover { background: var(--ink); color: var(--paper); } }
 
 @media (max-width: 760px) {
   .round { --fw: 40vw; }
