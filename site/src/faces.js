@@ -153,7 +153,7 @@ export const glance = (node, dx, dy, nth) => {
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Everybody on a stage watches the red film. Without it they try to peek at a neighbour, mostly at you. */
-export function watch(stage) {
+export function watch(stage, target) { // `target`: a point to look at instead of the film
   const sheet = stage.querySelector('.film');
   const faces = () => [...stage.querySelectorAll('.face')];
   const plans = new WeakMap();
@@ -188,7 +188,7 @@ export function watch(stage) {
   const frame = () => {
     if (!seen) return;
     const all = faces();
-    const film = sheet.hidden ? null : middle(sheet.getBoundingClientRect());
+    const film = target ? target() : sheet.hidden ? null : middle(sheet.getBoundingClientRect());
     for (const node of all) {
       const b = node.parentElement.getBoundingClientRect();
       // Red film swallows red ink: your own face gives way to your number.

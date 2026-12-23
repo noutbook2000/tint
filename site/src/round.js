@@ -534,6 +534,9 @@ const fit = (field) => {
 };
 function blanks() {
   $('#seats').append(...Array.from({ length: 8 }, (_, i) => new Option(i + 3, i + 3, i === 3, i === 3)));
+  // Came from one of the examples on the first page
+  $('#title').value = sessionStorage.getItem('tint-for') ?? $('#title').value;
+  sessionStorage.removeItem('tint-for');
   for (const f of $$('.fit > *')) {
     f.addEventListener('input', () => { fit(f); state.problem &&= ''; });
     fit(f);

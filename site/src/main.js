@@ -4,6 +4,7 @@ import { onResize } from './viewport.js';
 import { $, $$, MY_INKS, clamp, el, film, fontsReady, money, print, tint, wait } from './bands.js';
 import { face, glance, watch } from './faces.js';
 import { t } from './text.js';
+import { buildUses } from './uses.js';
 
 const TARGET = 1200;
 const people = [
@@ -241,6 +242,7 @@ function start() {
   amount.addEventListener('input', () => { amount.value = amount.value.replace(/\D/g, '').slice(0, 4); });
   resetPlay();
   speak();
+  buildUses($('.uses'));
   tint($('.front canvas'), { pattern: 'grain', ink: '#1747d1', seed: 7 });
   tint($('.cover canvas'), { pattern: 'digits', ink: '#1b1b1d', seed: 9 });
   // Taras says yes and looks away; nobody looks under the cover.
@@ -254,7 +256,7 @@ function start() {
   heroFilm.home(true);
   watch(hero);
   watch(play);
-  peep();
+  new ResizeObserver(peep).observe($('.window', hero)); // a browser that translates the page makes the text longer
   const scenes = [[hush, drawHush], [xray, drawXray], [truth, drawTruth]].map(([section, paint]) => ({ section, paint, at: -1 }));
   let waiting = false;
   // Only the scene that moves is painted, once per frame.

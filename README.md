@@ -1,6 +1,6 @@
 # Tint
 
-**Chip in without naming a sum.** Everyone seals the most they can give. A contract works out fair shares without opening a single envelope.
+**Split a cost without naming a sum.** For a trip, a gift or the rent, when an equal share is too much for someone. Everyone seals the most they can give, and a contract works out fair shares without opening a single envelope.
 
 [Open Tint](https://noutbook2000.github.io/tint/) · BNB testnet · built with the Zama Protocol
 
@@ -14,6 +14,21 @@ With Tint nobody has to say it. Everyone writes down their limit, the numbers ar
 
 - **Enough:** the total goes where it should, and everybody gets the rest of their money back.
 - **Not enough:** everybody gets everything back, and nobody learns whose sum fell short.
+
+## Where it helps
+
+Any cost that 3 to 10 people share but cannot split equally.
+
+| | What people keep to themselves | What Tint changes |
+|---|---|---|
+| A trip with friends | "I can't afford 200 this month." | Taras seals 80, the others cover the rest, and nobody learns that he paid less. |
+| A gift from the team | "Everyone will see that I gave the least." | There is no list to look at. The team sees only that there is enough. |
+| Rent in a shared flat | "I earn half of what you two earn." | Each person seals what they can pay this month and tells nobody their salary. |
+| Help for a friend | "I can give only 20. That looks bad." | The whole sum arrives at once. Nobody can tell the small gifts from the big ones. |
+| Repairs in the building | "If I can't pay, all the neighbours will know." | The neighbours learn one thing: enough or not enough. |
+| An audit for several teams | "If we show our budget, they will ask us for more." | Crypto projects share the price of a security check and keep their budgets to themselves. |
+
+![Six envelopes with the names of shared costs. The open letter is about rent.](docs/uses.jpg)
 
 ## Try it
 
